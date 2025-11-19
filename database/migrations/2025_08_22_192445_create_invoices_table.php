@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+{
+    Schema::create('invoices', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('lease_id')->constrained()->cascadeOnDelete();
+        $table->date('invoice_date');
+        $table->date('due_date');
+        $table->decimal('amount', 12, 2);
+        $table->decimal('balance', 12, 2);
+        $table->string('status')->default('unpaid'); // unpaid, partial, paid, overdue
+        $table->string('reference')->unique();
+        $table->timestamps();
+    });
+}
+
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('invoices');
+    }
+};

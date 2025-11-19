@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers\Manager;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Tenant;
+use App\Models\Payments;
+
+class ManagerTenantPaymentController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware(['auth','role:manager']);
+    }
+
+    /**
+     * Show payments of a tenant linked to manager
+     */
+    public function index(Tenant $tenant)
+    {
+        $manager = auth()->user();
+
+        // Hakikisha tenant anashare code_id na manager
+        if ($tenant->code_id !== $manager->code_id) {
+            abort(403, 'Unauthorized access to this tenant.');
+        }
+
+        // Chukua malipo yote ya tenant huyu
+        $payments = Payments::where('tenant_id', $tenant->id)
+                            ->whereNull('deleted_at')
+                            ->latest()
+                            ->get();
+
+        return view('manager.payments.payments', compact('tenant', 'payments'));
+    }
+}
